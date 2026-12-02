@@ -1,0 +1,55 @@
+\chapter[Methodology]{Methodology}
+\label{cap:methodology}
+
+\section{Research design}
+
+The project will use a quantitative, comparative experimental design to evaluate selected variations of VillageNet. Each experiment will vary one module while keeping the remaining stages and dataset fixed, followed by selected combined configurations. The evaluation will proceed from public benchmark datasets to a possible application to clinical trajectories of patients with acute myocardial infarction (AMI), subject to data access and the required approvals.
+
+\section{Materials and datasets}
+
+The experimental implementation will use Python and a Jupyter notebook. NumPy and SciPy will support numerical operations; scikit-learn will provide preprocessing, clustering components, and evaluation metrics \parencite{pedregosa2011scikit}; and \texttt{igraph}, \texttt{leidenalg}, and Infomap will support graph-based community detection.
+
+The benchmark stage will use three labeled datasets distributed through scikit-learn:
+\begin{itemize}
+    \item \textit{Wine}, with three reference classes;
+    \item \textit{Breast Cancer Wisconsin Diagnostic}, with two reference classes;
+    \item \textit{Digits}, the handwritten-digit dataset returned by scikit-learn's \texttt{load\_digits} function, with ten reference classes. This is distinct from the UCI Pen-Based Recognition of Handwritten Digits dataset.
+\end{itemize}
+
+Numeric features will be standardized using \texttt{StandardScaler}. Class labels will be reserved for external evaluation and will not be provided to the clustering algorithms. If access to the AMI trajectory data is granted, that dataset will be analyzed separately using an approved, anonymized data-processing protocol. Because such data may not have known cluster labels, the clinical analysis will emphasize internal quality, stability, interpretability, and computational cost rather than label-based metrics.
+
+\section{VillageNet and experimental configurations}
+
+The implementation will follow the VillageNet pipeline: partition observations into $\nu$ villages, construct a weighted graph between villages using points near their boundaries, detect communities in that graph, and assign each observation the community label of its village. The reference configuration will use single-initialization random K-Means for village creation, discrete edge weights, and the original WLCF community detector. The number of villages will be set according to
+\[
+    \nu = \max\left(2,\min\left(\left\lfloor N/10 \right\rfloor,500\right)\right),
+\]
+where $N$ is the number of observations. The boundary parameter will initially be set to $\eta=30$, subject to the number of eligible points. The sensitivity of the results to $\nu$ and $\eta$ will also be examined. Randomized components will use a prespecified set of seeds.
+
+The experimental configurations will be organized into two blocks:
+\begin{enumerate}
+    \item \textbf{Community-detection comparison:} hold village generation and discrete edge weighting at the reference settings, then compare WLCF with Louvain (\texttt{igraph}), Leiden, Spectral Clustering, and Infomap.
+    \item \textbf{Village generation and edge weighting:} hold the community detector fixed at WLCF while comparing random K-Means with K-Means++, MiniBatch K-Means, and K-Medoids using PAM. Compare discrete and continuous edge weighting, first separately and then in selected combinations such as K-Means++ with continuous weighting.
+\end{enumerate}
+
+For continuous weighting, each selected boundary point will receive a Gaussian weight, $w_i=\exp(-d_i^2/(2\sigma^2))$, where $d_i$ is its projected distance to the boundary and $\sigma$ is the median of the selected distances plus a small numerical constant. These weights will be accumulated into a symmetric inter-village adjacency matrix. In the discrete alternative, each selected point contributes equally to the corresponding edge weight.
+
+\section{Evaluation procedure and metrics}
+
+Each configuration will be fitted to each standardized benchmark dataset. The resulting partitions will be evaluated using:
+\begin{itemize}
+    \item Normalized Mutual Information (NMI) and Adjusted Rand Index (ARI), comparing predicted clusters with the benchmark labels;
+    \item the absolute cluster-count error, $|m-m^*|$, where $m$ is the number of clusters inferred by the model and $m^*$ is the known number of classes;
+    \item the silhouette coefficient, computed from the standardized features when the model produces more than one cluster;
+    \item total execution time for the model fit.
+\end{itemize}
+
+The known class labels and class count will be used only for post-hoc evaluation and will not be passed to the clustering algorithms. Each configuration will be repeated using a prespecified set of random seeds. Mean and standard deviation of the evaluation metrics and inferred cluster count will be reported; agreement between runs will be assessed using pairwise clustering agreement. Runtime comparisons will use the same computing environment and settings. The number of repetitions and the parameter ranges for the sensitivity analysis will be established before the experiments.
+
+\section{Scope and limitations}
+
+The study will first establish a controlled comparison on public benchmark datasets and then assess whether the most promising configurations are suitable for the AMI application. Results will be interpreted in the context of the selected datasets, parameters, and evaluation measures; they will not be generalized to all clustering tasks. The clinical stage will only proceed after data access, privacy safeguards, and any required ethics approvals have been secured.
+
+\section{Use of generative AI}
+
+The author developed the research idea and prepared the initial proposal draft. GitHub Copilot in VS Code was used to adapt that material to the UFSJ LaTeX template and revise wording. Access date: 2 December 2026.

@@ -1,0 +1,20 @@
+\chapter[Related Work]{Related Work}
+\label{cap:related-work}
+
+\section{VillageNet and graph-based clustering}
+
+Clustering methods that rely on a single global geometric assumption can have difficulty representing data with complex or non-linear structure. Graph-based methods provide another way to represent relationships among observations, but building and clustering a graph over all observations can be computationally demanding. The VillageNet algorithm addresses this challenge by first partitioning the feature space into smaller local regions, called villages, and then constructing a reduced graph whose nodes represent those villages.
+
+\textcite{ballal2026villagenet} introduced VillageNet as an unsupervised method for broad biomedical applications. In its original formulation, K-Means creates local Voronoi regions; relationships between villages are represented by weighted edges based on points near their boundaries; and the Walk-Likelihood Community Finder (WLCF) groups villages into final clusters. This approach makes the community-detection stage operate on a reduced network rather than directly on all data points. The WLCF method is based on random walks and community detection \parencite{ballal2022wlcf}.
+
+\section{Alternative village-generation methods}
+
+The quality of the initial partition can affect the villages and the graph formed in later stages. The standard K-Means algorithm is widely used for partitioning data \parencite{macqueen1967some}, but its result can depend on centroid initialization. K-Means++ uses a probabilistic seeding procedure to spread initial centroids \parencite{arthur2007kmeanspp}. MiniBatch K-Means updates centroids using subsets of the observations, with the goal of reducing computation on larger datasets \parencite{sculley2010minibatch}. Medoid-based approaches select representative observations rather than means; CLARANS is one such approach for spatial data mining \parencite{ng2002clarans}.
+
+These methods motivate testing different village generators within the VillageNet pipeline. Their effects should be evaluated in the context of the full pipeline, since changing the local partition also changes the nodes and edges available to the community detector.
+
+\section{Alternative community-detection methods}
+
+The community detector determines how villages connected in the reduced graph are merged. Louvain is a widely used modularity-optimization method for community detection in networks \parencite{blondel2008louvain}. Leiden was proposed as a refinement that seeks well-connected communities \parencite{traag2019leiden}. Infomap identifies communities by encoding information flow through random walks \parencite{rosvall2008infomap}. Spectral clustering uses eigenvectors derived from a graph Laplacian to identify partitions; work on normalized cuts relates this approach to graph-based clustering objectives \parencite{dhillon2004spectral}.
+
+These methods offer alternative assumptions and optimization strategies for the inter-village graph. Comparing them can show whether a detector that differs from WLCF is useful within the reduced VillageNet network, although a direct comparison with the published algorithm requires an implementation of WLCF itself.

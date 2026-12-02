@@ -1,0 +1,32 @@
+\chapter[Introduction]{Introduction}
+\label{cap:introduction}
+
+\section{Context and research problem}
+
+Unsupervised clustering seeks to identify groups in data without using class labels during the grouping process. This task is challenging when datasets are high-dimensional, noisy, or contain groups with non-linear boundaries. Such characteristics are common in biomedical data, where observations may combine many clinical and demographic variables and the number of meaningful groups is not known in advance.
+
+VillageNet is a graph-based clustering algorithm that addresses this setting by dividing the feature space into local regions, called villages, and then grouping those villages through a graph-based community-detection step \parencite{ballal2026villagenet}. Its design combines a partitioning method to create villages, a weighted graph to represent relationships between them, and a community detector to merge villages into final clusters. This modular structure offers points where alternative algorithms and weighting rules can be evaluated.
+
+The research problem addressed here is whether replacing selected internal components of VillageNet can produce better clustering quality, more reliable estimates of the number of groups, or lower execution time than a reference configuration. The study focuses on the village-generation stage, the weighting of inter-village edges, and community detection. The guiding question is: \emph{How do selected changes to these modules affect the quality, stability, and computational cost of VillageNet on benchmark datasets?}
+
+\section{Objectives}
+
+\subsection{General objective}
+
+To evaluate the effects of selected modular variations in VillageNet on unsupervised clustering quality and computational cost, and to identify configurations that merit further study.
+
+\subsection{Specific objectives}
+
+\begin{itemize}
+    \item Describe the stages of VillageNet and identify the modules selected for comparison.
+    \item Implement a modular prototype that supports alternative village-generation methods, inter-village edge weights, and community-detection algorithms.
+    \item Compare selected configurations on public benchmark datasets using external and internal clustering metrics, inferred cluster count, and execution time.
+    \item Extend the evaluation to multiple random seeds so that variation in results can be measured, rather than inferred from a single run.
+    \item Assess the feasibility of a later application to clinical trajectories of patients with acute myocardial infarction, subject to data availability, authorization, and applicable ethics requirements.
+\end{itemize}
+
+\section{Justification}
+
+VillageNet combines local partitioning with graph-based community detection, but its performance may depend on the choices made within each stage. A controlled comparison of alternative modules can help determine whether the algorithm benefits from different initializations, a distance-sensitive representation of inter-village relationships, or a different community detector. It can also reveal trade-offs: a configuration may improve a quality metric while increasing runtime or producing a less reliable number of clusters.
+
+The work is relevant methodologically because it studies the internal design of a clustering pipeline rather than treating the algorithm as a fixed method. A modular implementation will make experiments easier to reproduce and support further comparisons. Public benchmark datasets will provide a controlled setting for the initial evaluation, while clinical clustering is a potential application context. Any analysis of clinical data will depend on access and the required approvals.
