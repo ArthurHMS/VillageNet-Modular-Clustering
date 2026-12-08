@@ -164,7 +164,7 @@ class ModularVillageNet(OriginalVillageNet):
             else:
                 ig.set_random_number_generator(random.Random(self.random_state))
                 partition = graph.community_multilevel(weights="weight")
-            return np.asarray(partition.membership, dtype=int)
+            return np.asarray(getattr(partition, "membership"), dtype=int)
 
         if self.community_method == "infomap":
             model = Infomap(

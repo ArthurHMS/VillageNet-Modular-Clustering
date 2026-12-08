@@ -32,10 +32,13 @@ source venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Open `villagenet_experiments.ipynb` in VS Code, select the `venv` kernel, and run all cells once. The notebook writes:
+Open `villagenet_experiments.ipynb` in VS Code and select the `venv` kernel. Run the imports and shared experiment setup first. Then run either the public benchmark cell or, if working only on the AMI study, the AMI header-inspection and experiment cells. The optional profile cells must run after the AMI experiment in the same kernel. The notebook writes:
 
 - `results/initial_benchmark.csv`: metrics for every run and configuration.
 - `results/initial_benchmark_summary.csv`: mean and standard deviation by dataset and configuration.
+- `data/ami/results/ami_benchmark_model_a_complete.csv` and `ami_benchmark_summary_model_a_complete.csv`: AMI Model A run-level and summary metrics.
+- `data/ami/results/ami_model_a_cluster_profile_kmeanspp_continuous_wlcf.csv`: aggregate profile for the leading modular configuration.
+- `data/ami/results/ami_model_a_cluster_profile_original_wlcf.csv`: aggregate profile for the Original VillageNet baseline.
 
 Run the regression tests with:
 
@@ -43,6 +46,20 @@ Run the regression tests with:
 venv/bin/python -m unittest discover -s tests -v
 ```
 
+## Prepare the local AMI files
+
+The current AMI experiment is **Model A only** and uses `X_completo_I21.csv`, a patient-level table containing summaries of all visits. Other AMI tables may be present in `data/ami/`, but they are not included in the current run.
+
+1. Keep the CSV on a computer and storage approved for the study. `data/ami/` is ignored by Git, but may still be included in cloud sync or backups.
+2. The loader expects semicolon-separated fields and decimal points. Check `AMI_CSV_SEPARATOR` and `AMI_DECIMAL_SEPARATOR` against the local file.
+3. Run the AMI header-inspection cell to review the selected columns locally. The complete-file features include demographic, clinical, utilization, temporal, specialty, and facility summaries. `codigo_cns` and CEP are excluded; first/last dates are converted to relative day offsets. CRS region and facility-use features are included in the current clustering configuration; confirm their approval under the study protocol/data-custodian rules before using or sharing results.
+4. `AMI_LABEL_COLUMNS` is unset. Without a confirmed ground-truth label, NMI, ARI, and cluster-count error are blank; do not set a label just to fill those metrics.
+5. Run the AMI experiment cell with seeds 13–22. It uses 10 seeds for both the Original VillageNet and modular configurations. To create profiles, run either or both optional profile cells afterward, in the same kernel.
+
+The optional profile cells select the most representative seed partition by mean pairwise ARI across seeds. The modular profile uses K-Means++ + continuous weights + WLCF; the second uses the Original paper pipeline. They write aggregate-only cluster summaries, omit patient assignments and direct identifiers, and suppress specialty/diagnosis categories represented by fewer than 20 patients in a cluster. Named facility and CRS-region details are not included in those profile files. The clustering itself does include the configured region/facility features, so interpret profiles in light of the approved feature set.
+
+The current `data/ami/` tables are patient-level summaries, not encounter-level visit histories. They cannot reconstruct the ordered specialty/facility pathway for Model B; that requires an approved encounter-level extract with one row per visit. Keep patient-level data local and share only outputs allowed by the study agreement.
+
 ## Interpretation
 
-The benchmark currently uses 10 seeds and is an initial stability check, not a definitive ranking. Ground-truth labels are used only for post-hoc evaluation, never as clustering inputs. The current notebook expects labels to compute NMI and ARI; adapt its metrics if adding an unlabeled dataset. Before using the AMI dataset, define each row and feature, handle missing/categorical values, exclude identifiers and leakage, and follow the study's data-access, ethics, and de-identification requirements.
+The public benchmark uses 10 seeds and is an initial stability check, not a definitive ranking. On the current AMI Model A run, K-Means++ + continuous weights + WLCF had the strongest average internal metrics among tested configurations, but its mean silhouette was close to zero. Treat this as a provisional candidate, not evidence of clinically distinct or validated groups. Ground-truth labels are used only for post-hoc evaluation, never as clustering inputs. Without a confirmed AMI evaluation label, NMI, ARI, and cluster-count error are unavailable. Follow the study's data-access, ethics, and de-identification requirements.

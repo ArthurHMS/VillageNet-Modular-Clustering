@@ -54,3 +54,19 @@ These are single-seed results from the initial modular implementation, which did
 | Digits (`load_digits`) | 0.7749 ± 0.0162 | 0.6591 ± 0.0298 | 8.0 ± 0.4714 |
 
 The notebook saves individual runs to `results/initial_benchmark.csv` and aggregated metrics to `results/initial_benchmark_summary.csv`. These are preliminary estimates from 10 seeds, not a definitive ranking or a claim of exact reproduction of every result in the VillageNet paper. `load_digits` is used consistently across methods for a fair comparison, without claiming it is the paper's verified source dataset.
+
+## December 8, 2026 — AMI Model A run and cluster profiles
+
+### Model A setup
+
+* Restricted the current AMI experiment to `X_completo_I21.csv`, a patient-level table with summary features from all visits. Shared setup code is in its own notebook cell so Model A can run without executing the public benchmark.
+* Aligned the feature candidates with the proposed Model A profile: demographics, clinical counts/code frequencies, utilization, temporal summaries, specialty frequencies/proportions, and facility frequencies/proportions. CNS and CEP are excluded; first/last dates are converted to relative day offsets. CRS region and facility-use features are included in the current configuration; confirm approval under the study's data-use rules before using or sharing results.
+* Left AMI labels unset because no ground-truth outcome was confirmed. NMI, ARI, and cluster-count error therefore remain blank.
+
+### Run results and profiles
+
+* Completed 10 paired seeds (13–22) for the Original VillageNet and modular configurations. The Original and modular reference-equivalent partitions matched across seeds.
+* K-Means++ + continuous weights + WLCF had the strongest average internal metrics among tested modular configurations (mean silhouette 0.0273; mean pairwise stability ARI 0.4709). The silhouette remains close to zero, so this is a provisional comparison, not clinical validation.
+* Added optional notebook cells to generate aggregate cluster profiles for that modular configuration and the Original VillageNet baseline. Each selects the most representative seed by mean pairwise ARI and writes a separate CSV under the ignored `data/ami/results/` directory. The modular profile used seed 17 and produced six clusters; the Original profile used seed 21 and produced five. The profiles omit patient assignments and identifiers and suppress specialty/diagnosis categories represented by fewer than 20 patients per cluster.
+
+The current AMI tables are patient-level summaries and cannot recover visit order or the specialty/facility at a particular encounter. Model B trajectory analysis needs an approved encounter-level input with one row per visit; it cannot be derived from the current summaries. All four existing unit tests passed, and all seven notebook code cells compiled after the profile cells were added.
